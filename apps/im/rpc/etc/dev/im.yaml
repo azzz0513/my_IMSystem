@@ -1,0 +1,10 @@
+Name: im.rpc
+Mode: dev
+ListenOn: 0.0.0.0:8083
+Etcd:
+  Hosts:
+  - etcd:2379
+  Key: im.rpc
+Mongo:
+  Url: "mongodb://root:123456@mongo:27017/my_im_system?authSource=admin"
+  Db: my_im_system

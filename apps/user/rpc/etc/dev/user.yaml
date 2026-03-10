@@ -1,0 +1,22 @@
+Name: user.rpc
+Mode: dev
+ListenOn: 0.0.0.0:8081
+StartTime: 2025-11-01
+MachineID: 1
+Etcd:
+  Hosts:
+  - etcd:2379
+  Key: user.rpc
+MySQL:
+  DataSource: root:123456@tcp(mysql:3306)/my_im_system?charset=utf8mb4&parseTime=True&loc=Local
+Redisx:
+  Host: redis:6379
+  Type: node
+  Pass: "123456"
+Cache:
+  - Host: redis:6379
+    Type: node
+    Pass: "123456"
+Jwt:
+    AccessSecret: im_secret_key
+    AccessExpire: 8640000

@@ -1,0 +1,42 @@
+Name: task.mq
+ListenOn: 0.0.0.0:10091
+
+MsgChatTransfer:
+  Name: MsgChatTransfer
+  Brokers:
+    - "kafka:9092"
+  Group: kafka
+  Topic: msgChatTransfer
+  Offset: first
+  Consumers: 1
+
+MsgReadTransfer:
+  Name: MsgReadTransfer
+  Brokers:
+    - "kafka:9092"
+  Group: kafka
+  Topic: msgReadTransfer
+  Offset: first
+  Consumers: 1
+
+MsgReadHandler:
+  GroupMsgReadHandler: 1
+  GroupMsgReadRecordDelayTime: 60
+  GroupMsgReadRecordDelayCount: 2
+
+Redisx:
+  Host: redis:6379
+  Type: node
+  Pass: "123456"
+
+Mongo:
+  Url: "mongodb://root:123456@mongo:27017/my_im_system?authSource=admin"
+  Db: my_im_system
+
+Ws:
+  Host: my-imsystem-im-ws-test:10090
+SocialRpc:
+  Etcd:
+    Hosts:
+      - etcd:2379
+    Key: social.rpc

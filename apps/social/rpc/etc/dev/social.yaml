@@ -1,0 +1,13 @@
+Name: social.rpc
+Mode: dev
+ListenOn: 0.0.0.0:8082
+Etcd:
+  Hosts:
+  - etcd:2379
+  Key: social.rpc
+MySQL:
+  DataSource: root:123456@tcp(mysql:3306)/my_im_system?charset=utf8mb4&parseTime=True&loc=Local
+Cache:
+  - Host: redis:6379
+    Type: node
+    Pass: "123456"

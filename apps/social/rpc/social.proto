@@ -1,0 +1,164 @@
+syntax = "proto3";
+
+package social;
+
+option go_package = "./social";
+
+
+message Friends {
+  int32 id = 1; // 好友关系ID
+  string userId = 2; // 用户ID
+  string remark = 3; // 备注
+  int32 addSource = 4; // 添加来源
+  string friendUid = 5; // 好友用户ID
+}
+
+message FriendRequest {
+  int32 id = 1;
+  string userId = 2;
+  string reqUid = 3;
+  string reqMsg = 4;
+  int64 reqTime = 5;
+  int32 handleResult = 6; // 处理结果
+}
+
+message Group {
+  string id = 1;
+  string name = 2; // 群名称
+  string icon = 3; // 群头像
+  int32 status = 4; // 群状态
+  string creatorUid = 5; // 创建者用户ID
+  int32 groupType = 6; // 群类型
+  bool isVerify = 7; // 是否需要验证
+  string notification = 8; // 群公告
+  string notificationUid = 9; // 公告最后修改者用户ID
+}
+
+message GroupMember {
+  int32 id = 1;
+  string groupId = 2; // 群ID
+  string userId = 3; // 用户ID
+  int32 roleType = 4; // 角色类型
+  int64 joinTime = 5; // 加入时间
+  int32 joinSource = 6; // 加入来源
+  string inviterUid = 7; // 邀请人用户ID
+  string operatorUid = 8; // 操作者用户ID
+}
+
+message GroupRequest {
+  int32 id = 1;
+  string groupId = 2; // 群ID
+  string reqId = 3; // 请求者ID
+  string reqMsg = 4; // 请求消息
+  int64 reqTime = 5; // 请求时间
+  int32 joinSource = 6; // 加入来源
+  string inviterUid = 7; // 邀请人用户ID
+  string handleUid = 8; // 处理者用户ID
+  int32 handleResult = 9; // 处理结果
+}
+
+// 好友业务
+message FriendPutInRequest {
+  string userId = 1;
+  string reqUid = 2;
+  string reqMsg = 3;
+  int64 reqTime = 4;
+}
+message FriendPutInResponse {
+}
+
+message FriendPutInHandleRequest {
+  int32 friendRequestId = 1;
+  string userId = 2;
+  int32 handleResult = 3;
+}
+message FriendPutInHandleResponse {
+}
+
+message FriendPutInListRequest {
+  string userId = 1;
+}
+message FriendPutInListResponse {
+  repeated FriendRequest list = 1;
+}
+
+message FriendListRequest {
+  string userId = 1;
+}
+message FriendListResponse {
+  repeated Friends list = 1;
+}
+
+// 群业务
+message GroupCreateRequest {
+  string name = 1;
+  string icon = 2;
+  int64 groupType = 3;
+  int32 status = 4;
+  string creatorUid = 5;
+}
+message GroupCreateResponse {
+  string groupId = 1;
+}
+
+message GroupPutInRequest {
+  string groupId = 1;
+  string reqId = 2;
+  string reqMsg = 3;
+  int64 reqTime = 4;
+  int32 joinSource = 5;
+  string inviterUid = 6;
+}
+message GroupPutInResponse {
+  string groupId = 1;
+}
+
+message GroupPutInHandleRequest {
+  int32 groupRequestId = 1;
+  string handleUid = 2;
+  int32 handleResult = 3;
+
+  string username = 4;
+  string userAvatarUrl = 5;
+}
+message GroupPutInHandleResponse {
+  string groupId = 1;
+}
+
+message GroupPutInListRequest {
+  string groupId = 1;
+}
+message GroupPutInListResponse {
+  repeated GroupRequest list = 1;
+}
+
+message GroupMemberListRequest {
+  string groupId = 1;
+}
+message GroupMemberListResponse {
+  repeated GroupMember list = 1;
+}
+
+message GroupListRequest {
+  string userId = 1;
+}
+message GroupListResponse {
+  repeated Group list = 1;
+}
+
+
+service social {
+  // 好友业务：请求好友，通过或拒绝好友申请，好友列表，删除好友
+  rpc FriendPutIn(FriendPutInRequest) returns (FriendPutInResponse);
+  rpc FriendPutInHandle(FriendPutInHandleRequest) returns (FriendPutInHandleResponse);
+  rpc FriendPutInList(FriendPutInListRequest) returns (FriendPutInListResponse);
+  rpc FriendList(FriendListRequest) returns (FriendListResponse);
+
+  // 群业务：创建群，修改群，群公告，申请群，用户群列表，群成员，群退出
+  rpc GroupCreate(GroupCreateRequest) returns (GroupCreateResponse);
+  rpc GroupPutIn(GroupPutInRequest) returns (GroupPutInResponse);
+  rpc GroupPutInHandle(GroupPutInHandleRequest) returns (GroupPutInHandleResponse);
+  rpc GroupPutInList(GroupPutInListRequest) returns (GroupPutInListResponse);
+  rpc GroupMemberList(GroupMemberListRequest) returns (GroupMemberListResponse);
+  rpc GroupList(GroupListRequest) returns (GroupListResponse);
+}

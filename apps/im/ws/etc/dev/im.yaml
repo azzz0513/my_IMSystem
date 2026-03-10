@@ -1,0 +1,16 @@
+Name: im.ws
+ListenOn: 0.0.0.0:10090
+JwtAuth:
+  AccessSecret: im_secret_key
+Mongo:
+  Url: "mongodb://root:123456@mongo:27017/my_im_system?authSource=admin"
+  Db: my_im_system
+MsgChatTransfer:
+  Topic: msgChatTransfer
+  Addrs:
+    - "kafka:9092"
+
+MsgReadTransfer:
+  Topic: msgReadTransfer
+  Addrs:
+    - "kafka:9092"

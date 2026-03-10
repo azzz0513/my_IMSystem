@@ -1,0 +1,7 @@
+package xerr
+
+const (
+	SERVER_COMMON_ERROR = 100001 + iota
+	REQUEST_PARAM_ERROR
+	DB_ERROR
+)

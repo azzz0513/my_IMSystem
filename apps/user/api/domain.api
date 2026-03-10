@@ -1,0 +1,44 @@
+syntax = "v1"
+
+info (
+    title: "用户服务的实例对象"
+    author: "azzz"
+)
+
+type User {
+    Id       string `json:"id"`
+    Mobile   string `json:"mobile"`
+    Nickname string `json:"nickname"`
+    Avatar   string `json:"avatar"`
+}
+
+type (
+    RegisterRequest {
+        Phone       string `json:"phone"`
+        Password    string `json:"password"`
+        Nickname    string `json:"nickname"`
+        Avatar      string `json:"avatar"`
+    }
+    RegisterResponse {
+        Token   string `json:"token"`
+        Expire  int64  `json:"expire"`
+    }
+)
+
+type (
+    LoginRequest {
+        Phone       string `json:"phone"`
+        Password    string `json:"password"`
+    }
+    LoginResponse {
+        Token   string `json:"token"`
+        Expire  int64  `json:"expire"`
+    }
+)
+
+type (
+    GetUserInfoRequest {}
+    GetUserInfoResponse {
+        Info User `json:"info"`
+    }
+)

@@ -1,0 +1,36 @@
+syntax = "v1"
+
+info (
+	title:  "用户服务的实例对象"
+	author: "azzz"
+)
+
+import "domain.api"
+
+// no need login
+@server (
+	prefix: v1/user
+	group:  user
+)
+service user {
+	@doc "用户注册"
+	@handler register
+	post /register (RegisterRequest) returns (RegisterResponse)
+
+	@doc "用户登录"
+	@handler login
+	post /login (LoginRequest) returns (LoginResponse)
+}
+
+// need login
+@server (
+	prefix: v1/user
+	group:  user
+	jwt:    JWTAuth
+)
+service user {
+	@doc "获取用户信息"
+	@handler detail
+	get /user (GetUserInfoRequest) returns (GetUserInfoResponse)
+}
+

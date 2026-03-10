@@ -1,0 +1,138 @@
+services:
+  etcd:
+    image: quay.io/coreos/etcd:v3.5.11
+    container_name: etcd
+    ports:
+      - "3379:2379"
+      - "3380:2380"
+    environment:
+      - TZ=Asia/Shanghai
+      - ETCD_ADVERTISE_CLIENT_URLS=http://etcd:2379
+      - ETCD_LISTEN_CLIENT_URLS=http://0.0.0.0:2379
+      - ETCD_NAME=etcd
+    command: 
+      - /usr/local/bin/etcd
+      - --data-dir=/etcd-data
+    volumes:
+      - ./components/etcd/data:/etcd-data
+      - ./components/etcd/logs:/var/log/etcd
+      - /etc/localtime:/etc/localtime:ro
+    networks:
+      my-imsystem:
+
+  redis:
+    image: redis:8.0
+    ports:
+      - "16379:6379"
+    container_name: redis
+    volumes:
+      - ./components/redis/data:/data
+      - ./components/redis/config/redis.conf:/usr/local/redis/config/redis.conf
+    environment:
+      TZ: Asia/Shanghai
+    restart: always
+    networks:
+      my-imsystem:
+    command: redis-server --requirepass 123456 --appendonly yes
+
+  mysql:
+    image: mysql:8.0
+    ports:
+      - "13306:3306"
+    container_name: mysql
+    volumes:
+      - ./components/mysql/data:/var/lib/mysql
+      - /etc/localtime:/etc/localtime
+    environment:
+      TZ: Asia/Shanghai
+      MYSQL_ROOT_PASSWORD: 123456
+    restart: always
+    networks:
+      my-imsystem:
+
+  mongo:
+    image: bitnami/mongodb:latest
+    container_name: mongo
+    environment:
+      MONGODB_ROOT_PASSWORD: 123456
+      TZ: Asia/Shanghai
+    ports:
+      - 47017:27017
+    volumes:
+      - ./components/mongo/data:/data/db
+      - /etc/localtime:/etc/localtime
+    restart: always
+    networks:
+      my-imsystem:
+
+  kafka:
+    image: apache/kafka:4.0.1
+    container_name: kafka
+    restart: always
+    ports:
+      - 9092:9092
+    environment:
+      TZ: Asia/Shanghai
+      # KRaft settings
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_HEAP_OPTS: "-Xmx512M -Xms256M"
+    networks:
+      my-imsystem:
+
+  apisix-dashboard:
+    image: apache/apisix-dashboard:3.0.1-alpine
+    container_name: apisix-dashboard
+    restart: always
+    depends_on:
+      - etcd
+    volumes:
+      - ./components/apisix-dashboard/config.yaml:/usr/local/apisix-dashboard/conf/conf.yaml
+    ports:
+        - "9000:9000"
+    networks:
+      my-imsystem:
+
+  apisix:
+    image: apache/apisix:3.14.0-debian
+    container_name: apisix
+    restart: always
+    depends_on:
+        - etcd
+        - apisix-dashboard
+    volumes:
+      - ./components/apisix/config.yaml:/usr/local/apisix/conf/config.yaml
+      - ./components/apisix/logs:/usr/local/apisix/logs
+    ports:
+      - "9180:9180/tcp"
+      - "9080:9080/tcp"
+      - "9091:9091/tcp"
+      - "9443:9443/tcp"
+      - "9093:9093/tcp"
+    networks:
+      - my-imsystem
+
+  sail:
+    image: ccr.ccs.tencentyun.com/hyy-yu/sail:latest
+    container_name: sail
+    ports:
+      - "8108:8108"
+    volumes:
+      - "./components/sail/compose-cfg.toml:/app/cfg.toml"
+    restart: always
+    platform: linux/arm64
+    networks:
+      my-imsystem:
+
+networks:
+  my-imsystem:
+    driver: bridge

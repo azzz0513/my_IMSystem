@@ -1,0 +1,11 @@
+Name: im
+Mode: dev
+Host: 0.0.0.0
+Port: 8890
+ImRpc:
+  Etcd:
+    Hosts:
+      - etcd:2379
+    Key: im.rpc
+JwtAuth:
+  AccessSecret: im_secret_key
